@@ -27,6 +27,15 @@ function loadVideo() {
     .then((data) => CreateVideoCard(data.videos));
 }
 
+// Posted Date calculation
+function TimeCalculation(num) {
+  const minute = parseInt(num/60);
+  const minuteSecond = parseInt(num % 60);
+  const hours = parseInt(minute / 60);
+  const hoursMinute = parseInt(minute % 60);
+  return `${hours} hours ${hoursMinute} Minute ${minuteSecond} Second age`;
+}
+
 function CreateVideoCard(video) {
   const val = document.getElementById("video-card");
 
@@ -34,28 +43,40 @@ function CreateVideoCard(video) {
     const div = document.createElement("div");
     div.classList = "card bg-base-100 w-55 shadow-sm mx-auto";
     div.innerHTML = `
-        <figure>
-            <img class='w-full h-40'
+        <figure class='relative'>
+            <img class='w-full h-40 '
             src="${item.thumbnail}"
-            alt="Shoes" />
+            alt="Video Thumbnail" />
+            <span class='absolute right-1 bottom-1 bg-black text-white text-xs'> ${TimeCalculation(
+              item.others.posted_date
+            )} </span>
         </figure>
         <div class="m-1">
-            <div class='flex items-center gap-1'>
-                <img class="w-5 h-5 rounded-full" src="${item.authors[0].profile_picture}" />
+            <div class='flex items-center gap-1 '>
+                <img class="w-5 h-5 rounded-full" src="${
+                  item.authors[0].profile_picture
+                }" />
+                
                 <div>            
                     <p class='text-sm font-bold '> ${item.title} </p>
                     
                     <div class='flex gap-1'>
                         <p class='text-xs'> ${item.authors[0].profile_name} </p>
-                        ${item.authors[0].verified? `<img class='w-3 h-3 mt-1 items-center' src="https://img.icons8.com/?size=100&id=98A4yZTt9abw&format=png&color=000000" />` :'' }
+                        ${
+                          item.authors[0].verified
+                            ? `<img class='w-3 h-3 mt-1 items-center' src="https://img.icons8.com/?size=100&id=98A4yZTt9abw&format=png&color=000000" />`
+                            : ""
+                        }
                     </div>
                 </div>            
             </div>            
-            <p class='text-xs ml-6 text-gray-600'>  ${item.others.views} views </p> 
+            <p class='text-xs ml-6 text-gray-600'>  ${
+              item.others.views
+            } views </p> 
         </div>
         `;
     val.appendChild(div);
-    console.log(item.others.views);
+    console.log(item.others.posted_date);
   });
 }
 
