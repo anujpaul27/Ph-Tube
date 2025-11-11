@@ -10,17 +10,17 @@ function DisplayCategory(data) {
   const val = document.getElementById("btn-section");
 
   data.forEach((item) => {
-    const CreateBtn = document.createElement("button");
-    CreateBtn.classList = "btn";
-    CreateBtn.innerText = item.category;
-    val.appendChild(CreateBtn);
+    const buttonContainer = document.createElement("div");
+    buttonContainer.innerHTML = `
+      <button class='btn' onclick='LoadCategoryWiseVideo(${item.category_id})'> ${item.category} </button> 
+    `;
+    val.appendChild(buttonContainer);
   });
 }
 
 categoryButton();
 
 // fetch and create video card
-
 function loadVideo() {
   fetch("https://openapi.programming-hero.com/api/phero-tube/videos")
     .then((res) => res.json())
@@ -29,16 +29,39 @@ function loadVideo() {
 
 // Posted Date calculation
 function TimeCalculation(num) {
-  const minute = parseInt(num/60);
+  const minute = parseInt(num / 60);
   const minuteSecond = parseInt(num % 60);
   const hours = parseInt(minute / 60);
   const hoursMinute = parseInt(minute % 60);
   return `${hours} hours ${hoursMinute} Minute ${minuteSecond} Second age`;
 }
 
+// Load Category Wise Video
+async function LoadCategoryWiseVideo(video_id) {
+  const res = await fetch(
+    `https://openapi.programming-hero.com/api/phero-tube/category/${video_id}`
+  );
+  const data = await res.json();
+  CreateVideoCard(data.category);
+}
+
 function CreateVideoCard(video) {
   const val = document.getElementById("video-card");
-
+  val.innerHTML = "";
+  if (video.length == 0) {
+    val.classList.remove("grid");
+    val.classList.add('w-full')
+    val.innerHTML = `
+      <div class='flex flex-col mt-20'>
+        <img class='w-40 mx-auto' src='assets/icon.png' />
+        <p class='mx-auto'> Opps!. Sorry, There is no content here </p>
+      </div>
+    `;
+  }
+  else
+  {
+    val.classList.add('grid')
+  }
   video.forEach((item) => {
     const div = document.createElement("div");
     div.classList = "card bg-base-100 w-55 shadow-sm mx-auto";
@@ -53,7 +76,7 @@ function CreateVideoCard(video) {
         </figure>
         <div class="m-1">
             <div class='flex items-center gap-1 '>
-                <img class="w-5 h-5 rounded-full" src="${
+                <img class="w-7 h-7 rounded-full" src="${
                   item.authors[0].profile_picture
                 }" />
                 
@@ -76,7 +99,7 @@ function CreateVideoCard(video) {
         </div>
         `;
     val.appendChild(div);
-    console.log(item.others.posted_date);
+    // console.log(item.others.posted_date);
   });
 }
 
